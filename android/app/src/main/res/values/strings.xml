@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HisabBook</string>
+    <string name="title_activity_main">HisabBook</string>
+    <string name="package_name">com.hisabbook.app</string>
+    <string name="custom_url_scheme">com.hisabbook.app</string>
+</resources>
