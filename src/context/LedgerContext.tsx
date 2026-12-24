@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
-import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut, User } from 'firebase/auth';
+import { getAdditionalUserInfo, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -1236,6 +1236,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     setAuthError(null);
     setAuthLoading(true);
+    let isNewUser = false;
     try {
       if (Capacitor.isNativePlatform()) {
         const result = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
@@ -1243,15 +1244,23 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
         if (!idToken) {
           throw new Error('Google did not return an ID token. Check the Android Firebase and OAuth setup.');
         }
-        await signInWithCredential(
+        const userCredential = await signInWithCredential(
           auth,
           GoogleAuthProvider.credential(idToken, result.credential?.accessToken)
         );
+        isNewUser = getAdditionalUserInfo(userCredential)?.isNewUser ?? false;
       } else {
-        await signInWithPopup(auth, googleProvider);
+        const userCredential = await signInWithPopup(auth, googleProvider);
+        isNewUser = getAdditionalUserInfo(userCredential)?.isNewUser ?? false;
       }
       setRoute('dashboard');
-      pushToast({ type: 'success', title: 'Signed in', description: 'Your HisabBook data is synced securely.' });
+      pushToast({
+        type: 'success',
+        title: isNewUser ? 'Account created' : 'Signed in',
+        description: isNewUser
+          ? 'Your Google account is connected and HisabBook is ready.'
+          : 'Your HisabBook data is synced securely.',
+      });
     } catch (err) {
       const msg = extractFriendlyFirestoreMessage(err);
       setAuthError(msg);

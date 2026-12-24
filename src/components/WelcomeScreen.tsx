@@ -53,12 +53,23 @@ export function WelcomeScreen() {
             </button>
             <button
               type="button"
+              onClick={signInWithGoogle}
+              disabled={authLoading}
+              className="inline-flex items-center justify-center gap-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+            >
+              {authLoading ? 'Connecting...' : 'Sign up with Google'}
+            </button>
+            <button
+              type="button"
               onClick={enterDemoMode}
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
             >
               Explore with sample data
             </button>
           </div>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Google creates your account the first time you continue; existing accounts will sign in.
+          </p>
 
           {authError && (
             <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
