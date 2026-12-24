@@ -42,10 +42,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Install Android API 36
+      - name: Install Android API 35
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME" -type f -name sdkmanager | head -1)
-          yes | "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+          yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - run: npm ci --legacy-peer-deps
       - run: npm run android:build
       - name: Publish signed debug APK
