@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -1235,7 +1237,19 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
     setAuthError(null);
     setAuthLoading(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      if (Capacitor.isNativePlatform()) {
+        const result = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+        const idToken = result.credential?.idToken;
+        if (!idToken) {
+          throw new Error('Google did not return an ID token. Check the Android Firebase and OAuth setup.');
+        }
+        await signInWithCredential(
+          auth,
+          GoogleAuthProvider.credential(idToken, result.credential?.accessToken)
+        );
+      } else {
+        await signInWithPopup(auth, googleProvider);
+      }
       setRoute('dashboard');
       pushToast({ type: 'success', title: 'Signed in', description: 'Your HisabBook data is synced securely.' });
     } catch (err) {
