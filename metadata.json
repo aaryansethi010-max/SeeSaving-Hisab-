@@ -1,0 +1,6 @@
+{
+  "name": "HisabBook – Personal Expense Manager",
+  "description": "Track every rupee spent with daily, monthly, quarterly, and yearly reports, category analytics, budgets, receipt attachments, and secure cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

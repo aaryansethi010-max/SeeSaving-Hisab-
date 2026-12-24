@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and display preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP", "AED"] },
+        "dateFormat": { "type": "string", "enum": ["DD-MM-YYYY", "MM-DD-YYYY", "YYYY-MM-DD"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "activeFamilyId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "currency", "dateFormat", "theme", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An individual expense or income entry with integer minor-unit precision (paise/cents).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "addedByName": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["expense", "income"] },
+        "amountMinor": { "type": "integer", "description": "Amount stored in minor currency units." },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "time": { "type": "string", "maxLength": 5, "pattern": "^$|^\\d{2}:\\d{2}$" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Debit Card", "Credit Card", "Bank Transfer", "Other"] },
+        "description": { "type": "string", "maxLength": 300 },
+        "receiptName": { "type": "string", "maxLength": 180 },
+        "hasReceipt": { "type": "boolean" },
+        "clientSubmissionId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "type", "amountMinor", "categoryId", "date", "paymentMethod", "description", "hasReceipt", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A user-owned or family-shared expense category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "icon": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "color": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "icon", "color", "isDefault", "createdAt", "updatedAt"]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Monthly overall, quarterly, yearly, or category-wise spending limit stored in minor units.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scope": { "type": "string", "enum": ["monthly_overall", "quarterly_overall", "yearly_overall", "category_monthly"] },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "amountMinor": { "type": "integer", "description": "Budget target in minor currency units." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "scope", "amountMinor", "createdAt", "updatedAt"]
+    },
+    "FamilyGroup": {
+      "title": "FamilyGroup",
+      "description": "Shared family expense group metadata and invite code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerId", "inviteCode", "createdAt", "updatedAt"]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Membership record inside a family group.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["owner", "member"] },
+        "inviteCode": { "type": "string", "maxLength": 24 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "joinedAt"]
+    },
+    "FamilyInvite": {
+      "title": "FamilyInvite",
+      "description": "Lookup document mapping an invite code to its familyId.",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "familyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "familyName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "familyId", "familyName", "createdBy", "createdAt"]
+    },
+    "LoanEmi": {
+      "title": "LoanEmi",
+      "description": "Loan or EMI schedule record stored with integer minor currency units.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "addedByName": { "type": "string", "maxLength": 100 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lender": { "type": "string", "maxLength": 80 },
+        "loanType": { "type": "string", "enum": ["home", "car", "personal", "education", "electronics", "credit_card", "other"] },
+        "principalMinor": { "type": "integer" },
+        "interestRateAnnual": { "type": "number" },
+        "tenureMonths": { "type": "integer" },
+        "emiMinor": { "type": "integer" },
+        "paidInstallments": { "type": "integer" },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "dueDayOfMonth": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Debit Card", "Credit Card", "Bank Transfer", "Other"] },
+        "status": { "type": "string", "enum": ["active", "closed"] },
+        "lastPaidDate": { "type": "string", "maxLength": 10 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "loanType", "principalMinor", "interestRateAnnual", "tenureMonths", "emiMinor", "paidInstallments", "startDate", "dueDayOfMonth", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Friend referral record and reward status owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "friendName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "contactNote": { "type": "string", "maxLength": 120 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["invited", "joined", "subscribed"] },
+        "rewardMinor": { "type": "integer" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "friendName", "referralCode", "status", "rewardMinor", "date", "createdAt", "updatedAt"]
+    },
+    "EarningSource": {
+      "title": "EarningSource",
+      "description": "Earning and monetization source record (subscriptions, memberships, referrals, affiliates, etc.).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sourceType": { "type": "string", "enum": ["subscription", "membership", "referral", "affiliate", "freelance", "dividend", "other"] },
+        "amountMinor": { "type": "integer" },
+        "frequency": { "type": "string", "enum": ["one_time", "monthly", "yearly"] },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "linkedTxId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "sourceType", "amountMinor", "frequency", "date", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user profile and preferences." },
+    "/users/{userId}/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Private user transactions." },
+    "/users/{userId}/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Private user categories." },
+    "/users/{userId}/budgets/{budgetId}": { "schema": { "$ref": "#/entities/Budget" }, "description": "Private user budgets." },
+    "/users/{userId}/loans/{loanId}": { "schema": { "$ref": "#/entities/LoanEmi" }, "description": "Private user loans and EMIs." },
+    "/users/{userId}/referrals/{refId}": { "schema": { "$ref": "#/entities/ReferralRecord" }, "description": "Private user referral records." },
+    "/users/{userId}/earningSources/{sourceId}": { "schema": { "$ref": "#/entities/EarningSource" }, "description": "Private user earning and revenue sources." },
+    "/families/{familyId}": { "schema": { "$ref": "#/entities/FamilyGroup" }, "description": "Shared family group metadata." },
+    "/families/{familyId}/members/{memberUid}": { "schema": { "$ref": "#/entities/FamilyMember" }, "description": "Members belonging to a family group." },
+    "/families/{familyId}/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Shared family transactions." },
+    "/families/{familyId}/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Shared family categories." },
+    "/families/{familyId}/budgets/{budgetId}": { "schema": { "$ref": "#/entities/Budget" }, "description": "Shared family budgets." },
+    "/families/{familyId}/loans/{loanId}": { "schema": { "$ref": "#/entities/LoanEmi" }, "description": "Shared family loans and EMIs." },
+    "/familyInvites/{inviteCode}": { "schema": { "$ref": "#/entities/FamilyInvite" }, "description": "Exact-match invite code lookup table." }
+  }
+}
